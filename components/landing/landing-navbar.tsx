@@ -20,11 +20,10 @@ export function LandingNavbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-surface/80 backdrop-blur-md border-b border-surface-border shadow-sm py-3"
-          : "bg-transparent py-5"
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
+        ? "bg-surface/80 backdrop-blur-md border-b border-surface-border shadow-sm py-3"
+        : "bg-transparent py-5"
+        }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Brand Logo */}
@@ -46,6 +45,9 @@ export function LandingNavbar() {
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-foreground-secondary">
           <a href="#features" className="hover:text-primary transition-colors">
             Features
+          </a>
+          <a href="#resources" className="hover:text-primary transition-colors">
+            Writing Services
           </a>
           <a href="#resources" className="hover:text-primary transition-colors">
             Resource Library
