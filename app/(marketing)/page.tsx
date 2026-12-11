@@ -1,728 +1,170 @@
-// import "./marketing.css";
-// const features = [
-//   {
-//     number: "01",
-//     icon: "◈",
-//     title: "Academic Resources",
-//     description:
-//       "Discover handwritten notes, previous-year papers, lab manuals and study material shared by students.",
-//     tag: "LEARN TOGETHER",
-//   },
-//   {
-//     number: "02",
-//     icon: "◎",
-//     title: "Campus Communities",
-//     description:
-//       "Connect with your department, join tech guilds and participate in meaningful campus discussions.",
-//     tag: "FIND YOUR PEOPLE",
-//   },
-//   {
-//     number: "03",
-//     icon: "✳",
-//     title: "Hackathons & Opportunities",
-//     description:
-//       "Explore competitions, discover opportunities and find teammates who share your ambition.",
-//     tag: "BUILD SOMETHING",
-//   },
-//   {
-//     number: "04",
-//     icon: "▧",
-//     title: "Student Marketplace",
-//     description:
-//       "Buy, sell, exchange and discover useful products and services within your student community.",
-//     tag: "TRADE SMARTER",
-//   },
-//   {
-//     number: "05",
-//     icon: "⌘",
-//     title: "Campus HelpDesk",
-//     description:
-//       "Ask questions, share solutions and learn from the experience of fellow students.",
-//     tag: "HELP EACH OTHER",
-//   },
-//   {
-//     number: "06",
-//     icon: "◷",
-//     title: "Deadline Manager",
-//     description:
-//       "Keep track of assignments, registrations, hackathons and important academic dates.",
-//     tag: "STAY ON TRACK",
-//   },
-// ];
-
-// const steps = [
-//   {
-//     number: "01",
-//     title: "Discover",
-//     description: "Explore resources, communities and opportunities around your campus.",
-//   },
-//   {
-//     number: "02",
-//     title: "Connect",
-//     description: "Meet students, find people with similar interests and build your network.",
-//   },
-//   {
-//     number: "03",
-//     title: "Collaborate",
-//     description: "Share knowledge, join teams and work together on new ideas.",
-//   },
-//   {
-//     number: "04",
-//     title: "Grow",
-//     description: "Learn, contribute and make the most of your college journey.",
-//   },
-// ];
-
-// function NetworkGlobe() {
-//   return (
-//     <div className="globe-wrap" aria-label="Illustration of a connected digital campus">
-//       <div className="globe-glow" />
-//       <div className="globe-orbit orbit-one" />
-//       <div className="globe-orbit orbit-two" />
-
-//       <svg
-//         className="network-globe"
-//         viewBox="0 0 600 600"
-//         role="img"
-//         aria-hidden="true"
-//       >
-//         <defs>
-//           <radialGradient id="globeFill" cx="42%" cy="35%">
-//             <stop offset="0%" stopColor="#312E81" stopOpacity=".38" />
-//             <stop offset="75%" stopColor="#17152B" stopOpacity=".12" />
-//             <stop offset="100%" stopColor="#17152B" stopOpacity=".04" />
-//           </radialGradient>
-//           <clipPath id="globeClip">
-//             <circle cx="300" cy="300" r="224" />
-//           </clipPath>
-//           <filter id="nodeGlow">
-//             <feGaussianBlur stdDeviation="3" result="blur" />
-//             <feMerge>
-//               <feMergeNode in="blur" />
-//               <feMergeNode in="SourceGraphic" />
-//             </feMerge>
-//           </filter>
-//         </defs>
-
-//         <circle
-//           cx="300"
-//           cy="300"
-//           r="224"
-//           fill="url(#globeFill)"
-//           stroke="#8B7CFF"
-//           strokeOpacity=".38"
-//           strokeWidth="1.2"
-//         />
-
-//         <g clipPath="url(#globeClip)" fill="none">
-//           <ellipse cx="300" cy="300" rx="224" ry="78" stroke="#8B7CFF" strokeOpacity=".25" />
-//           <ellipse cx="300" cy="300" rx="224" ry="145" stroke="#8B7CFF" strokeOpacity=".2" />
-//           <ellipse cx="300" cy="300" rx="90" ry="224" stroke="#8B7CFF" strokeOpacity=".22" />
-//           <ellipse cx="300" cy="300" rx="155" ry="224" stroke="#8B7CFF" strokeOpacity=".18" />
-//           <path d="M76 300 H524 M300 76 V524" stroke="#8B7CFF" strokeOpacity=".15" />
-
-//           <g className="globe-lines" stroke="#38BDF8" strokeOpacity=".42" strokeWidth="1">
-//             <path d="M112 205 L190 150 L270 205 L370 145 L470 220" />
-//             <path d="M95 330 L190 270 L285 345 L390 270 L500 335" />
-//             <path d="M145 440 L220 365 L315 430 L415 370 L480 445" />
-//             <path d="M190 150 L190 270 L220 365" />
-//             <path d="M270 205 L285 345 L315 430" />
-//             <path d="M370 145 L390 270 L415 370" />
-//             <path d="M112 205 L95 330 L145 440" />
-//             <path d="M470 220 L500 335 L480 445" />
-//             <path d="M190 150 L285 345 L470 220" />
-//             <path d="M112 205 L315 430 L500 335" />
-//           </g>
-
-//           <g fill="#67E8F9" filter="url(#nodeGlow)">
-//             <circle cx="112" cy="205" r="4" />
-//             <circle cx="190" cy="150" r="5" />
-//             <circle cx="270" cy="205" r="4" />
-//             <circle cx="370" cy="145" r="5" />
-//             <circle cx="470" cy="220" r="4" />
-//             <circle cx="95" cy="330" r="4" />
-//             <circle cx="190" cy="270" r="5" />
-//             <circle cx="285" cy="345" r="5" />
-//             <circle cx="390" cy="270" r="4" />
-//             <circle cx="500" cy="335" r="5" />
-//             <circle cx="145" cy="440" r="4" />
-//             <circle cx="220" cy="365" r="4" />
-//             <circle cx="315" cy="430" r="5" />
-//             <circle cx="415" cy="370" r="4" />
-//             <circle cx="480" cy="445" r="4" />
-//           </g>
-//         </g>
-
-//         <circle
-//           cx="300"
-//           cy="300"
-//           r="224"
-//           fill="none"
-//           stroke="#A78BFA"
-//           strokeOpacity=".5"
-//           strokeDasharray="2 12"
-//           className="globe-dash"
-//         />
-//       </svg>
-
-//       <div className="globe-center">
-//         <span className="center-star">✦</span>
-//         <span>NESTORA</span>
-//         <small>CONNECTED BY POSSIBILITY</small>
-//       </div>
-
-//       <div className="float-card float-card-one">
-//         <span className="float-icon">✦</span>
-//         <div>
-//           <strong>Academic Resources</strong>
-//           <small>Learn. Share. Grow.</small>
-//         </div>
-//         <span className="live-dot" />
-//       </div>
-
-//       <div className="float-card float-card-two">
-//         <span className="float-icon">◎</span>
-//         <div>
-//           <strong>Campus Communities</strong>
-//           <small>Your people, your space.</small>
-//         </div>
-//       </div>
-
-//       <div className="float-card float-card-three">
-//         <span className="float-icon">↗</span>
-//         <div>
-//           <strong>New Opportunities</strong>
-//           <small>Discover what's next.</small>
-//         </div>
-//       </div>
-
-//       <div className="float-card float-card-four">
-//         <span className="float-icon">⌘</span>
-//         <div>
-//           <strong>Student Network</strong>
-//           <small>One connected ecosystem.</small>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default function MarketingPage() {
-//   return (
-//     <main className="nestora-page">
-
-
-//       {/* <header className="n-container n-nav">
-//         <a href="/" className="n-brand">
-//           <span className="n-brand-mark">✦</span>
-//           NESTORA
-//         </a>
-
-//         <nav className="n-links" aria-label="Main navigation">
-//           <a href="#home">Home</a>
-//           <a href="#features">Features</a>
-//           <a href="#how-it-works">How it works</a>
-//           <a href="#about">About</a>
-//         </nav>
-
-//         <div className="n-actions">
-//           <a href="/login" className="n-login">Log in</a>
-//           <a href="/signup" className="n-join">Join NESTORA ↗</a>
-//         </div>
-//       </header> */}
-
-//       <section className="n-container n-hero" id="home">
-//         <div className="n-copy">
-//           <div className="n-eyebrow">
-//             <span className="n-eyebrow-dot" />
-//             THE STUDENT ECOSYSTEM
-//           </div>
-
-//           <h1 className="n-heading">
-//             One Campus.
-//             <br />
-//             Endless
-//             <span>Possibilities.</span>
-//           </h1>
-
-//           <p className="n-description">
-//             Your student world, connected. Discover academic resources,
-//             build communities, explore opportunities and make your
-//             college journey more meaningful — all in one place.
-//           </p>
-
-//           <div className="n-hero-buttons">
-//             <a href="/signup" className="n-primary">Explore NESTORA ↗</a>
-//             <a href="#features" className="n-secondary">Discover Features ↓</a>
-//           </div>
-
-//           <div className="n-trust">
-//             <span className="n-trust-icon">✧</span>
-//             <span><strong>Learn.</strong> Connect. Collaborate. Grow.</span>
-//           </div>
-//         </div>
-
-//         <NetworkGlobe />
-//       </section>
-
-//       <section className="n-section" id="features">
-//         <div className="n-container">
-//           <div className="n-section-heading">
-//             <span className="n-section-label">THE NESTORA EXPERIENCE</span>
-//             <h2>Everything you need for your campus journey.</h2>
-//             <p>
-//               More than a platform. A connected space where students
-//               find resources, people and possibilities.
-//             </p>
-//           </div>
-
-//           <div className="n-feature-grid">
-//             {features.map((feature) => (
-//               <article className="n-feature" key={feature.number}>
-//                 <div className="n-feature-top">
-//                   <span className="n-feature-icon">{feature.icon}</span>
-//                   <span className="n-feature-number">{feature.number}</span>
-//                 </div>
-//                 <h3>{feature.title}</h3>
-//                 <p>{feature.description}</p>
-//                 <span className="n-feature-tag">{feature.tag}</span>
-//               </article>
-//             ))}
-//           </div>
-//         </div>
-//       </section>
-
-//       <section className="n-section n-how" id="how-it-works">
-//         <div className="n-container">
-//           <div className="n-section-heading">
-//             <span className="n-section-label">SIMPLE BY DESIGN</span>
-//             <h2>Your campus journey, reimagined.</h2>
-//             <p>Four simple steps to make more of your student life.</p>
-//           </div>
-
-//           <div className="n-steps">
-//             {steps.map((step) => (
-//               <article className="n-step" key={step.number}>
-//                 <span className="n-step-number">{step.number} / 04</span>
-//                 <h3>{step.title}</h3>
-//                 <p>{step.description}</p>
-//               </article>
-//             ))}
-//           </div>
-//         </div>
-//       </section>
-
-//       <section className="n-container n-section" id="about">
-//         <div className="n-cta">
-//           <span className="n-section-label">YOUR CAMPUS. YOUR COMMUNITY.</span>
-//           <h2>Make your student world bigger.</h2>
-//           <p>
-//             Discover a better way to learn, connect and grow with
-//             the people around you.
-//           </p>
-//           <a href="/signup" className="n-primary">Become a part of NESTORA ↗</a>
-//         </div>
-//       </section>
-
-//       <footer className="n-footer">
-//         <div className="n-container n-footer-inner">
-//           <a href="/" className="n-brand">
-//             <span className="n-brand-mark">✦</span>
-//             NESTORA
-//           </a>
-
-//           <span>Your Student World, Connected. © {new Date().getFullYear()} NESTORA</span>
-
-//           <div className="n-footer-links">
-//             <a href="#home">Home</a>
-//             <a href="#features">Features</a>
-//             <a href="#about">About</a>
-//           </div>
-//         </div>
-//       </footer>
-//     </main>
-//   );
-// }
-
-
+import React from "react";
+import Link from "next/link";
+import {
+  BookOpen,
+  HelpCircle,
+  Trophy,
+  Store,
+  Users,
+  CalendarCheck,
+  ShieldCheck,
+} from "lucide-react";
 import "./marketing.css";
 
-const features = [
-  {
-    number: "01",
-    icon: "◈",
-    title: "Academic Resources",
-    description:
-      "Discover handwritten notes, previous-year papers, lab manuals and study material shared by verified students.",
-    tag: "LEARN TOGETHER",
-  },
-  {
-    number: "02",
-    icon: "◎",
-    title: "Campus Communities",
-    description:
-      "Connect with your department, join tech guilds and participate in moderated campus discussions.",
-    tag: "FIND YOUR PEOPLE",
-  },
-  {
-    number: "03",
-    icon: "✳",
-    title: "Hackathons & Opportunities",
-    description:
-      "Explore competitions, discover opportunities and find teammates who share your ambition.",
-    tag: "BUILD SOMETHING",
-  },
-  {
-    number: "04",
-    icon: "▧",
-    title: "Student Marketplace",
-    description:
-      "Buy, sell, exchange and discover useful products and services within your student community.",
-    tag: "PHASE 6 • PLANNED",
-  },
-  {
-    number: "05",
-    icon: "⌘",
-    title: "Campus HelpDesk",
-    description:
-      "Ask questions, share solutions and learn from the experience of fellow students.",
-    tag: "HELP EACH OTHER",
-  },
-  {
-    number: "06",
-    icon: "◷",
-    title: "Deadline Manager",
-    description:
-      "Keep track of assignments, registrations, hackathons and important academic dates.",
-    tag: "STAY ON TRACK",
-  },
+const formulas = [
+  { t: "E = mc²", c: "left-[4%] top-[10%] text-4xl -rotate-6" },
+  { t: "F = ma", c: "right-[6%] top-[8%] text-3xl rotate-3" },
+  { t: "e^iπ + 1 = 0", c: "left-[38%] top-[4%] text-2xl hidden md:block" },
+  { t: "∇·E = ρ/ε₀", c: "right-[30%] bottom-[12%] text-2xl hidden md:block" },
+  { t: "PV = nRT", c: "left-[6%] bottom-[8%] text-3xl rotate-2" },
+  { t: "∫ eˣ dx = eˣ + C", c: "right-[4%] bottom-[30%] text-2xl -rotate-3 hidden lg:block" },
+];
+
+const modules = [
+  { icon: BookOpen, title: "Resource Library", text: "Handwritten notes, PYQs and lab manuals, sorted by branch and semester." },
+  { icon: HelpCircle, title: "Campus HelpDesk", text: "Ask a doubt, get answers with code blocks, see which one the asker accepted." },
+  { icon: Trophy, title: "Hackathons", text: "Track registration deadlines and find teammates from your own college." },
+  { icon: Users, title: "Communities", text: "Your college hub, department space and technical guilds in one place." },
+  { icon: CalendarCheck, title: "Deadline Manager", text: "Assignments, exams and saved hackathons in list or calendar view." },
+  { icon: Store, title: "Student Marketplace", text: "Buy and sell projects, services and campus items. Planned for Phase 6." },
+];
+
+const earn = [
+  { title: "Sell your notes", text: "Good notes take hours. Set a price and let juniors buy them.", status: "Phase 6" },
+  { title: "Win hackathon prizes", text: "Find hackathons with cash prizes and build a team before the deadline.", status: "Live now" },
+  { title: "Offer your skills", text: "Posters, websites, tutoring: list a service and get hired by students and clubs.", status: "Phase 6" },
 ];
 
 const steps = [
-  {
-    number: "01",
-    title: "Verify",
-    description:
-      "Register with your institutional college email to unlock your campus workspace.",
-  },
-  {
-    number: "02",
-    title: "Connect",
-    description:
-      "Meet students, join department hubs and build your verified academic network.",
-  },
-  {
-    number: "03",
-    title: "Collaborate",
-    description:
-      "Share knowledge, join hackathon teams and work together on new ideas.",
-  },
-  {
-    number: "04",
-    title: "Grow",
-    description:
-      "Track deadlines, contribute resources and make the most of your college journey.",
-  },
+  { title: "Verify your email", text: "Sign up with your college email domain." },
+  { title: "Set your profile", text: "Add branch, year, skills and interests." },
+  { title: "Share and ask", text: "Upload notes, answer doubts, join a team." },
+  { title: "Keep moving", text: "Track deadlines and build a record of your work." },
 ];
-
-function NetworkGlobe() {
-  return (
-    <div
-      className="globe-wrap"
-      aria-label="Illustration of a connected digital campus"
-    >
-      <div className="globe-glow" />
-      <div className="globe-orbit orbit-one" />
-      <div className="globe-orbit orbit-two" />
-
-      <svg
-        className="network-globe"
-        viewBox="0 0 600 600"
-        role="img"
-        aria-hidden="true"
-      >
-        <defs>
-          <radialGradient id="globeFill" cx="42%" cy="35%">
-            <stop offset="0%" stopColor="#312E81" stopOpacity=".38" />
-            <stop offset="75%" stopColor="#17152B" stopOpacity=".12" />
-            <stop offset="100%" stopColor="#17152B" stopOpacity=".04" />
-          </radialGradient>
-          <clipPath id="globeClip">
-            <circle cx="300" cy="300" r="224" />
-          </clipPath>
-          <filter id="nodeGlow">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <circle
-          cx="300"
-          cy="300"
-          r="224"
-          fill="url(#globeFill)"
-          stroke="#8B7CFF"
-          strokeOpacity=".38"
-          strokeWidth="1.2"
-        />
-
-        <g clipPath="url(#globeClip)" fill="none">
-          <ellipse
-            cx="300"
-            cy="300"
-            rx="224"
-            ry="78"
-            stroke="#8B7CFF"
-            strokeOpacity=".25"
-          />
-          <ellipse
-            cx="300"
-            cy="300"
-            rx="224"
-            ry="145"
-            stroke="#8B7CFF"
-            strokeOpacity=".2"
-          />
-          <ellipse
-            cx="300"
-            cy="300"
-            rx="90"
-            ry="224"
-            stroke="#8B7CFF"
-            strokeOpacity=".22"
-          />
-          <ellipse
-            cx="300"
-            cy="300"
-            rx="155"
-            ry="224"
-            stroke="#8B7CFF"
-            strokeOpacity=".18"
-          />
-          <path
-            d="M76 300 H524 M300 76 V524"
-            stroke="#8B7CFF"
-            strokeOpacity=".15"
-          />
-
-          <g
-            className="globe-lines"
-            stroke="#38BDF8"
-            strokeOpacity=".42"
-            strokeWidth="1"
-          >
-            <path d="M112 205 L190 150 L270 205 L370 145 L470 220" />
-            <path d="M95 330 L190 270 L285 345 L390 270 L500 335" />
-            <path d="M145 440 L220 365 L315 430 L415 370 L480 445" />
-            <path d="M190 150 L190 270 L220 365" />
-            <path d="M270 205 L285 345 L315 430" />
-            <path d="M370 145 L390 270 L415 370" />
-            <path d="M112 205 L95 330 L145 440" />
-            <path d="M470 220 L500 335 L480 445" />
-            <path d="M190 150 L285 345 L470 220" />
-            <path d="M112 205 L315 430 L500 335" />
-          </g>
-
-          <g fill="#67E8F9" filter="url(#nodeGlow)">
-            <circle cx="112" cy="205" r="4" />
-            <circle cx="190" cy="150" r="5" />
-            <circle cx="270" cy="205" r="4" />
-            <circle cx="370" cy="145" r="5" />
-            <circle cx="470" cy="220" r="4" />
-            <circle cx="95" cy="330" r="4" />
-            <circle cx="190" cy="270" r="5" />
-            <circle cx="285" cy="345" r="5" />
-            <circle cx="390" cy="270" r="4" />
-            <circle cx="500" cy="335" r="5" />
-            <circle cx="145" cy="440" r="4" />
-            <circle cx="220" cy="365" r="4" />
-            <circle cx="315" cy="430" r="5" />
-            <circle cx="415" cy="370" r="4" />
-            <circle cx="480" cy="445" r="4" />
-          </g>
-        </g>
-
-        <circle
-          cx="300"
-          cy="300"
-          r="224"
-          fill="none"
-          stroke="#A78BFA"
-          strokeOpacity=".5"
-          strokeDasharray="2 12"
-          className="globe-dash"
-        />
-      </svg>
-
-      <div className="globe-center">
-        <span className="center-star">✦</span>
-        <span>NESTORA</span>
-        <small>VERIFIED CAMPUS NETWORK</small>
-      </div>
-
-      <div className="float-card float-card-one">
-        <span className="float-icon">✦</span>
-        <div>
-          <strong>Academic Resources</strong>
-          <small>Verified Notes &amp; PYQs</small>
-        </div>
-        <span className="live-dot" />
-      </div>
-
-      <div className="float-card float-card-two">
-        <span className="float-icon">◎</span>
-        <div>
-          <strong>Campus Communities</strong>
-          <small>Department &amp; Tech Guilds</small>
-        </div>
-      </div>
-
-      <div className="float-card float-card-three">
-        <span className="float-icon">↗</span>
-        <div>
-          <strong>New Opportunities</strong>
-          <small>Hackathons &amp; Teams</small>
-        </div>
-      </div>
-
-      <div className="float-card float-card-four">
-        <span className="float-icon">⌘</span>
-        <div>
-          <strong>Institutional Access</strong>
-          <small>College-Email Verified</small>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function MarketingPage() {
   return (
-    <main className="nestora-page">
-      <section className="n-container n-hero" id="home">
-        <div className="n-copy">
-          <div className="n-eyebrow">
-            <span className="n-eyebrow-dot" />
-            COLLEGE-VERIFIED STUDENT WORKSPACE
-          </div>
+    <div className="ns-page min-h-screen">
+      {/* Hero */}
+      <section id="home" className="relative overflow-hidden">
+        {formulas.map((f) => (
+          <span key={f.t} aria-hidden className={`ns-formula ${f.c}`}>{f.t}</span>
+        ))}
 
-          <h1 className="n-heading">
-            One Campus.
-            <br />
-            Endless
-            <span>Possibilities.</span>
-          </h1>
-
-          <p className="n-description">
-            Your student world, connected. Access verified academic resources,
-            ask questions on Campus HelpDesk, track hackathons and deadlines,
-            and collaborate inside your college network — all in one
-            authenticated platform.
-          </p>
-
-          <div className="n-hero-buttons">
-            <a href="/signup" className="n-primary">
-              Verify College Email ↗
-            </a>
-            <a href="/login" className="n-secondary">
-              Sign In
-            </a>
-          </div>
-
-          <div className="n-trust">
-            <span className="n-trust-icon">✧</span>
-            <span>
-              <strong>Institutional Domains:</strong> bbditm.ac.in · iitd.ac.in ·
-              demo.nestora.dev
-            </span>
-          </div>
-        </div>
-
-        <NetworkGlobe />
-      </section>
-
-      <section className="n-section" id="features">
-        <div className="n-container">
-          <div className="n-section-heading">
-            <span className="n-section-label">THE NESTORA EXPERIENCE</span>
-            <h2>Everything you need for your campus journey.</h2>
-            <p>
-              More than a platform. A connected, verified space where students
-              find resources, people and possibilities.
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-10 pt-16 lg:grid-cols-12 lg:pt-24">
+          <div className="lg:col-span-7">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--ink)]/15 bg-white px-3 py-1 text-sm">
+              <ShieldCheck className="h-4 w-4 text-[var(--indigo)]" />
+              Only verified college emails can join
             </p>
+            <h1 className="ns-display mt-6 text-5xl sm:text-6xl lg:text-7xl">
+              Your whole campus, solved in one notebook.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--ink)]/75">
+              Notes and PYQs, answers to your doubts, hackathon teams and every
+              deadline. Made by students of your college, for students of your college.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/register" className="ns-btn ns-btn-primary">Verify college email</Link>
+              <Link href="/login" className="ns-btn ns-btn-ghost">Sign in</Link>
+            </div>
           </div>
 
-          <div className="n-feature-grid">
-            {features.map((feature) => (
-              <article className="n-feature" key={feature.number}>
-                <div className="n-feature-top">
-                  <span className="n-feature-icon">{feature.icon}</span>
-                  <span className="n-feature-number">{feature.number}</span>
-                </div>
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-                <span className="n-feature-tag">{feature.tag}</span>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="n-section n-how" id="how-it-works">
-        <div className="n-container">
-          <div className="n-section-heading">
-            <span className="n-section-label">SIMPLE BY DESIGN</span>
-            <h2>Your campus journey, reimagined.</h2>
-            <p>Four simple steps to make more of your student life.</p>
-          </div>
-
-          <div className="n-steps">
-            {steps.map((step) => (
-              <article className="n-step" key={step.number}>
-                <span className="n-step-number">{step.number} / 04</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </article>
-            ))}
+          {/* Worked problem card */}
+          <div className="lg:col-span-5">
+            <div className="ns-sheet ns-hand text-xl leading-9">
+              <p><b>Given:</b> exam in 6 days, 0 notes, 1 big doubt</p>
+              <p><b>Find:</b> a calm night before the paper</p>
+              <p className="mt-2"><b>Solution:</b></p>
+              <p className="pl-4">PYQs from Resource Library</p>
+              <p className="pl-4">+ doubt answered on HelpDesk</p>
+              <p className="pl-4">+ reminder in Deadline Manager</p>
+              <p className="mt-2 text-[var(--indigo)]">∴ sorted. <span className="ns-mark">Q.E.D.</span></p>
+            </div>
           </div>
         </div>
-      </section>
 
-      <section className="n-container n-section" id="about">
-        <div className="n-cta">
-          <span className="n-section-label">YOUR CAMPUS. YOUR COMMUNITY.</span>
-          <h2>Make your student world bigger.</h2>
-          <p>
-            Verify your institutional email to join your campus hub, share
-            resources, and collaborate with peers.
+        {/* Motion track: the signature moment */}
+        <div className="relative mx-auto max-w-6xl px-5 pb-16">
+          <div className="ns-track" role="img" aria-label="A car accelerating from semester 1 to semester 8">
+            <div className="ns-car">
+              <svg viewBox="0 0 88 36" width="88" height="36" aria-hidden>
+                <path d="M6 24 L14 12 H52 L66 22 H80 Q84 22 84 26 V28 H4 V26 Z" fill="var(--red)" />
+                <path d="M20 14 H36 V21 H16 Z M40 14 H50 L60 21 H40 Z" fill="#fff" opacity=".85" />
+                <circle cx="22" cy="29" r="6" fill="var(--ink)" /><circle cx="66" cy="29" r="6" fill="var(--ink)" />
+                <circle cx="22" cy="29" r="2" fill="#fff" /><circle cx="66" cy="29" r="2" fill="#fff" />
+              </svg>
+            </div>
+            <div className="ns-ticks">
+              {Array.from({ length: 8 }, (_, i) => <span key={i}>Sem {i + 1}</span>)}
+            </div>
+          </div>
+          <p className="ns-hand mt-3 text-lg text-[var(--ink)]/70">
+            s = ut + ½at²: start slow, pick up speed every semester.
           </p>
-          <a href="/signup" className="n-primary">
-            Verify &amp; Join NESTORA ↗
-          </a>
         </div>
       </section>
 
-      <footer className="n-footer">
-        <div className="n-container n-footer-inner">
-          <a href="/" className="n-brand">
-            <span className="n-brand-mark">✦</span>
-            NESTORA
-          </a>
-
-          <span>
-            Your Student World, Connected. © {new Date().getFullYear()} NESTORA
-          </span>
-
-          <div className="n-footer-links">
-            <a href="#home">Home</a>
-            <a href="#features">Features</a>
-            <a href="#about">About</a>
+      {/* Modules */}
+      <section id="features" className="border-t border-[var(--ink)]/10 bg-white/70 py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <h2 className="ns-display max-w-2xl text-3xl sm:text-4xl">Six tools you would otherwise find in six WhatsApp groups.</h2>
+          <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {modules.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="border-t-2 border-[var(--ink)] pt-4">
+                <Icon className="h-6 w-6 text-[var(--indigo)]" />
+                <h3 className="mt-3 text-lg font-bold">{title}</h3>
+                <p className="mt-1 text-[var(--ink)]/70">{text}</p>
+              </div>
+            ))}
           </div>
+        </div>
+      </section>
+
+      {/* Earn: contrast band */}
+      <section id="earn" className="ns-chalk py-20 text-white">
+        <div className="mx-auto max-w-6xl px-5">
+          <h2 className="ns-display max-w-2xl text-3xl sm:text-4xl">Earn from what you already know.</h2>
+          <p className="mt-4 max-w-xl text-white/70">
+            Your notes, your code and your design skills are worth something to the batch below you.
+          </p>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {earn.map((e) => (
+              <div key={e.title} className="rounded-lg border border-white/15 p-6">
+                <span className={`rounded px-2 py-0.5 text-sm font-semibold ${e.status === "Live now" ? "bg-[var(--hi)] text-[var(--ink)]" : "bg-white/10 text-white/80"}`}>
+                  {e.status}
+                </span>
+                <h3 className="mt-4 text-xl font-bold">{e.title}</h3>
+                <p className="mt-2 text-white/70">{e.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Steps */}
+      <section id="how-it-works" className="py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <h2 className="ns-display text-3xl sm:text-4xl">Getting started takes four steps.</h2>
+          <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((s, i) => (
+              <li key={s.title}>
+                <span className="ns-hand text-5xl text-[var(--indigo)]">{i + 1}.</span>
+                <h3 className="mt-2 text-lg font-bold">{s.title}</h3>
+                <p className="mt-1 text-[var(--ink)]/70">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+          <Link href="/register" className="ns-btn ns-btn-primary mt-12">Verify college email</Link>
+        </div>
+      </section>
+
+      <footer id="about" className="border-t border-[var(--ink)]/10 py-8 text-sm text-[var(--ink)]/60">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-5 sm:flex-row">
+          <span className="font-semibold text-[var(--ink)]">NESTORA</span>
+          <span>© {new Date().getFullYear()} NESTORA. Built by students.</span>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
