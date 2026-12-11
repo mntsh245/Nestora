@@ -65,7 +65,7 @@ export default function MarketingPage() {
               deadline. Made by students of your college, for students of your college.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register" className="ns-btn ns-btn-primary">Verify college email</Link>
+              <Link href="/signup" className="ns-btn ns-btn-primary">Verify college email</Link>
               <Link href="/login" className="ns-btn ns-btn-ghost">Sign in</Link>
             </div>
           </div>
@@ -155,7 +155,7 @@ export default function MarketingPage() {
               </li>
             ))}
           </ol>
-          <Link href="/register" className="ns-btn ns-btn-primary mt-12">Verify college email</Link>
+          <Link href="/signup" className="ns-btn ns-btn-primary mt-12">Verify college email</Link>
         </div>
       </section>
 

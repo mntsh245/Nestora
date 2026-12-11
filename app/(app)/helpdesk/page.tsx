@@ -11,7 +11,7 @@ import { useSound } from "@/hooks/use-sound";
 
 const CATEGORIES: (QuestionCategory | "all")[] = ["all", "Academics", "Tech", "Projects", "Campus Info", "Placements"];
 
-export function HelpDeskFeed() {
+function HelpDeskFeed() {
   const { playPop } = useSound();
 
   const [questions, setQuestions] = useState<Question[]>(INITIAL_QUESTIONS);
@@ -91,11 +91,10 @@ export function HelpDeskFeed() {
                 playPop();
                 setSelectedCategory(cat);
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${
-                selectedCategory === cat
-                  ? "bg-primary text-white border-primary shadow-sm"
-                  : "bg-surface text-foreground-secondary border-surface-border hover:bg-surface-subtle"
-              }`}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${selectedCategory === cat
+                ? "bg-primary text-white border-primary shadow-sm"
+                : "bg-surface text-foreground-secondary border-surface-border hover:bg-surface-subtle"
+                }`}
             >
               {cat === "all" ? "All Categories" : cat}
             </button>

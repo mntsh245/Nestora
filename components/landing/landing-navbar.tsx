@@ -263,7 +263,8 @@ export function LandingNavbar({ onOpenDemo }: LandingNavbarProps) {
           </Link>
 
           <Link
-            href="/register"
+            // href="/register"
+            href="/signup"
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#4338CA] px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#7C3AED]"
           >
             <span>Verify College Email</span>
@@ -274,4 +275,4 @@ export function LandingNavbar({ onOpenDemo }: LandingNavbarProps) {
     </header>
   );
 }
-export default LandingNavbar;
+export default LandingNavbar;   
