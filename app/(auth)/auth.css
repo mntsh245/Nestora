@@ -1,0 +1,142 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Kalam:wght@400;700&display=swap");
+
+.na-page {
+    --paper: #fbfcfe;
+    --grid: #e4eaf6;
+    --ink: #14183a;
+    --indigo: #3b2fe0;
+    --hi: #ffe14d;
+    --red: #e5484d;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+}
+
+.na-display {
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+}
+
+.na-hand {
+    font-family: "Kalam", "Segoe Print", cursive;
+}
+
+/* Dark side panel */
+.na-side {
+    background-color: var(--ink);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+.na-formula {
+    position: absolute;
+    font-family: "Kalam", cursive;
+    color: rgba(255, 255, 255, 0.1);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+}
+
+.na-log {
+    border-left: 3px solid var(--hi);
+    padding-left: 14px;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Form card */
+.na-card {
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 8px 8px 0 var(--indigo);
+    padding: 28px;
+}
+
+@media (max-width: 640px) {
+    .na-card {
+        padding: 20px;
+        box-shadow: 5px 5px 0 var(--indigo);
+    }
+}
+
+/* One OTP field drawn as six boxes */
+.na-otp {
+    width: 100%;
+    height: 64px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 1.05em;
+    text-indent: 0.55em;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+.na-otp:focus-visible {
+    outline: 3px solid var(--indigo);
+    outline-offset: 2px;
+}
+
+/* Restyle the existing token-based classes used by signup / forgot / reset / onboarding */
+.na-page .text-foreground {
+    color: var(--ink);
+}
+
+.na-page .text-foreground-secondary {
+    color: rgba(20, 24, 58, 0.65);
+}
+
+.na-page .text-primary {
+    color: var(--indigo);
+}
+
+.na-page .bg-surface {
+    background-color: #fff;
+}
+
+.na-page .bg-surface-subtle {
+    background-color: #eef1fa;
+}
+
+.na-page .border-surface-border {
+    border-color: rgba(20, 24, 58, 0.25);
+}
+
+.na-page .bg-primary {
+    background-color: var(--ink);
+    box-shadow: 4px 4px 0 var(--indigo);
+}
+
+.na-page .bg-primary:hover {
+    background-color: var(--ink);
+    box-shadow: 6px 6px 0 var(--indigo);
+}
+
+.na-page .bg-primary\/10 {
+    background-color: rgba(59, 47, 224, 0.1);
+}
+
+.na-page .border-primary {
+    border-color: var(--indigo);
+}
+
+.na-page .font-heading {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+}
+
+.na-page input:focus-visible,
+.na-page select:focus-visible,
+.na-page textarea:focus-visible {
+    outline: 3px solid var(--indigo);
+    outline-offset: 1px;
+}
