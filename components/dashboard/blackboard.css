@@ -1,0 +1,506 @@
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap");
+
+/* School blackboard. Fixed colors on purpose so it looks the same in any theme. */
+.bb-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.bb-frame {
+    background: linear-gradient(#a8743a, #7a4c20);
+    padding: 14px;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.bb {
+    --chalk: #f4f1e6;
+    --yellow: #ffe27a;
+    --pink: #ffb3c7;
+    --blue: #9fd3ff;
+    --green: #b9f0c4;
+    position: relative;
+    overflow: hidden;
+    color: var(--chalk);
+    font-family: "Kalam", "Segoe Print", cursive;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    background-color: #20443a;
+    background-image:
+        radial-gradient(ellipse at 18% 8%, rgba(255, 255, 255, 0.09), transparent 50%),
+        radial-gradient(ellipse at 85% 92%, rgba(255, 255, 255, 0.06), transparent 45%),
+        repeating-linear-gradient(104deg, rgba(255, 255, 255, 0.025) 0 38px, transparent 38px 90px);
+    border-radius: 4px;
+    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+    padding: clamp(16px, 3vw, 32px) clamp(16px, 3vw, 32px) 64px;
+    min-height: 72vh;
+}
+
+.bb-content {
+    position: relative;
+    z-index: 1;
+}
+
+.bb-doodle {
+    position: absolute;
+    color: rgba(244, 241, 230, 0.13);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+/* Chalk writing: text is revealed left to right in steps, like a hand moving along the board */
+.cw {
+    display: inline-block;
+    max-width: 100%;
+    clip-path: inset(-6px 100% -6px 0);
+    animation: bb-write 0.8s steps(20, end) var(--d, 0s) both;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.55), 0 0 6px rgba(255, 255, 255, 0.12);
+}
+
+.cw-block {
+    display: block;
+}
+
+@keyframes bb-write {
+    to {
+        clip-path: inset(-6px -8px -6px 0);
+    }
+}
+
+.bb-h1 {
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.bb-wavy {
+    text-decoration: underline wavy var(--yellow) 2px;
+    text-underline-offset: 7px;
+}
+
+.bb-sub {
+    color: rgba(244, 241, 230, 0.85);
+}
+
+.bb-hint {
+    font-size: 0.9rem;
+    color: var(--blue);
+}
+
+.bb-date {
+    color: var(--pink);
+}
+
+.bb-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px 24px;
+}
+
+.bb-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 34px;
+    margin-top: 18px;
+}
+
+.bb-stat b {
+    font-size: 2.3rem;
+    line-height: 1;
+    margin-right: 8px;
+    font-weight: 700;
+}
+
+.bb-grid {
+    display: grid;
+    gap: 22px;
+    grid-template-columns: repeat(12, 1fr);
+    margin-top: 22px;
+}
+
+.bb-sec {
+    grid-column: span 12;
+    min-width: 0;
+    padding: 16px 18px;
+    border: 2px solid rgba(244, 241, 230, 0.75);
+    border-radius: 8px 14px 10px 16px / 14px 8px 16px 10px;
+}
+
+@media (min-width: 1024px) {
+    .bb-7 {
+        grid-column: span 7;
+    }
+
+    .bb-5 {
+        grid-column: span 5;
+    }
+}
+
+.bb-h2 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0 0 6px;
+}
+
+.bb-sec-sub {
+    font-size: 0.88rem;
+    color: rgba(244, 241, 230, 0.7);
+}
+
+.bb-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.bb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1.5px dashed rgba(244, 241, 230, 0.3);
+}
+
+.bb-row:last-child {
+    border-bottom: 0;
+}
+
+.bb-main {
+    min-width: 0;
+    flex: 1;
+}
+
+.bb-trunc {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bb-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.bb-small {
+    font-size: 0.85rem;
+    color: rgba(244, 241, 230, 0.7);
+}
+
+.bb a:not(.bb-btn):hover {
+    text-decoration: underline;
+}
+
+.bb-pill {
+    display: inline-block;
+    padding: 0 9px;
+    border: 2px solid currentColor;
+    white-space: nowrap;
+    border-radius: 999px 700px 900px 800px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    flex: none;
+}
+
+.bb-pill.hot {
+    color: var(--yellow);
+}
+
+.bb-pill.late {
+    color: var(--pink);
+}
+
+.bb-pill.calm {
+    color: var(--blue);
+}
+
+.bb-pill.done {
+    color: var(--green);
+}
+
+.t-academics {
+    color: var(--yellow);
+}
+
+.t-tech {
+    color: var(--blue);
+}
+
+.t-projects {
+    color: var(--pink);
+}
+
+.t-campus {
+    color: var(--green);
+}
+
+.t-placements {
+    color: var(--pink);
+}
+
+.t-wellbeing {
+    color: var(--pink);
+}
+
+.bb-check {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--chalk);
+    border-radius: 4px 7px 5px 8px;
+    color: var(--green);
+    background: transparent;
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.bb-done {
+    text-decoration: line-through;
+    opacity: 0.55;
+}
+
+.bb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 12px;
+    flex: none;
+    border: 2px solid var(--chalk);
+    border-radius: 8px 12px 9px 13px;
+    color: var(--chalk);
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+}
+
+.bb-btn:hover {
+    background: rgba(244, 241, 230, 0.16);
+}
+
+.bb-btn.soft {
+    border-style: dashed;
+}
+
+.bb-btn:focus-visible,
+.bb-check:focus-visible,
+.bb-duster:focus-visible,
+.bb a:focus-visible,
+.bb-input:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 2px;
+}
+
+.bb-actions {
+    display: flex;
+    gap: 8px;
+    flex: none;
+}
+
+.bb-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 14px;
+    margin-top: 12px;
+}
+
+.bb-input {
+    background: transparent;
+    color: var(--chalk);
+    border: 0;
+    border-bottom: 2px solid var(--chalk);
+    padding: 4px 2px;
+    font: inherit;
+    min-width: 0;
+    color-scheme: dark;
+}
+
+.bb-input option {
+    background: #20443a;
+    color: var(--chalk);
+}
+
+.bb-input::placeholder {
+    color: rgba(244, 241, 230, 0.5);
+}
+
+.bb-err {
+    color: var(--pink);
+    font-size: 0.9rem;
+    margin-top: 6px;
+}
+
+/* Wooden chalk tray, chalk pieces and the duster */
+.bb-ledge {
+    position: relative;
+    height: 26px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(#b8813f, #7a4c20);
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+}
+
+.bb-chalks {
+    position: absolute;
+    left: 26px;
+    bottom: 16px;
+    display: flex;
+    gap: 10px;
+    z-index: 6;
+}
+
+.bb-chalks i {
+    display: block;
+    width: 36px;
+    height: 9px;
+    border-radius: 3px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+}
+
+.bb-chalks i:nth-child(2) {
+    transform: rotate(-6deg);
+}
+
+.bb-duster {
+    position: absolute;
+    right: 28px;
+    bottom: 16px;
+    width: 112px;
+    z-index: 6;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));
+}
+
+.bb-duster:hover {
+    transform: translateY(-2px) rotate(-2deg);
+}
+
+.bb-duster[data-wiping="true"] {
+    animation: bb-sweep 1.9s ease-in-out forwards;
+    pointer-events: none;
+}
+
+@keyframes bb-sweep {
+    0% {
+        right: 28px;
+        bottom: 16px;
+        transform: rotate(0);
+    }
+
+    14% {
+        right: 4%;
+        bottom: 84%;
+        transform: rotate(-8deg);
+    }
+
+    40% {
+        right: 80%;
+        bottom: 84%;
+        transform: rotate(6deg);
+    }
+
+    46% {
+        right: 80%;
+        bottom: 56%;
+    }
+
+    70% {
+        right: 4%;
+        bottom: 56%;
+        transform: rotate(-6deg);
+    }
+
+    76% {
+        right: 4%;
+        bottom: 28%;
+    }
+
+    94% {
+        right: 80%;
+        bottom: 28%;
+        transform: rotate(5deg);
+    }
+
+    100% {
+        right: 28px;
+        bottom: 16px;
+        transform: rotate(0);
+    }
+}
+
+.bb-content[data-wiping="true"] {
+    animation: bb-fade 1.8s ease-in forwards;
+}
+
+@keyframes bb-fade {
+
+    0%,
+    20% {
+        opacity: 1;
+        filter: none;
+    }
+
+    100% {
+        opacity: 0;
+        filter: blur(3px);
+    }
+}
+
+.bb-haze {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.24), transparent 65%);
+}
+
+.bb-haze[data-wiping="true"] {
+    animation: bb-haze 1.9s ease-in-out;
+}
+
+@keyframes bb-haze {
+
+    0%,
+    100% {
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cw {
+        animation: none;
+        clip-path: none;
+    }
+
+    .bb-duster[data-wiping="true"],
+    .bb-content[data-wiping="true"],
+    .bb-haze[data-wiping="true"] {
+        animation: none;
+    }
+
+    .bb-duster:hover {
+        transform: none;
+    }
+}

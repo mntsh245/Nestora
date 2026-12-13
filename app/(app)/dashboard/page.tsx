@@ -1,394 +1,475 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  CalendarCheck,
-  BookOpen,
-  HelpCircle,
-  Trophy,
-  Users,
-  Sparkles,
-  ArrowRight,
-  Plus,
-  Clock,
-  ThumbsUp,
-  CheckCircle2,
-  Download,
-  AlertCircle,
-  Layers,
-} from "lucide-react";
-import {
-  INITIAL_RESOURCES,
-  INITIAL_QUESTIONS,
-  INITIAL_HACKATHONS,
-  INITIAL_DEADLINES,
-  INITIAL_COMMUNITIES,
-} from "@/lib/mock-data";
+import { Plus, Eye, Download, FolderOpen } from "lucide-react";
+import { Deadline } from "@/types/database.types";
 import { DEMO_USERS } from "@/lib/constants/demo-users";
-import { formatDate } from "@/lib/utils";
+import { INITIAL_COMMUNITIES } from "@/lib/mock-data";
+import { MATERIALS, driveLinks } from "@/lib/content/study-materials";
+import { browserClient, categoryOf, Question } from "@/lib/helpdesk/client";
+import { useHackathons } from "@/hooks/use-hackathons";
+import { useRegistrations } from "@/hooks/use-registrations";
 import { useSound } from "@/hooks/use-sound";
+import "@/components/dashboard/blackboard.css";
+
+/* ------------------------------------------------------------------ */
+/* Small helpers                                                       */
+/* ------------------------------------------------------------------ */
+
+const DEADLINES_KEY = "nestora_custom_deadlines";
+// NOTE: use the same key your Communities page saves joined circles under.
+const JOINED_KEY = "nestora_joined_communities";
+
+type Profile = { id?: string; name: string; branch: string; year: number; domain: string } | null;
+
+async function loadProfile(): Promise<Profile> {
+  try {
+    const { data } = await browserClient().auth.getUser();
+    const u = data.user;
+    if (u) {
+      const m = u.user_metadata ?? {};
+      return {
+        id: u.id,
+        name: m.full_name || u.email?.split("@")[0] || "Student",
+        branch: m.branch ?? "",
+        year: Number(m.year_of_study) || 0,
+        domain: u.email?.split("@")[1] ?? "",
+      };
+    }
+  } catch {
+    /* not configured or not signed in */
+  }
+  const email = localStorage.getItem("nestora_active_email"); // demo accounts
+  if (email) {
+    const demo = (DEMO_USERS as any[]).find((d) => d.email === email || d.profile?.email === email);
+    const p = demo?.profile;
+    return {
+      name: p?.full_name ?? email.split("@")[0],
+      branch: p?.branch ?? "",
+      year: Number(p?.year_of_study) || 0,
+      domain: email.split("@")[1] ?? "",
+    };
+  }
+  return null;
+}
+
+// Odd semester runs July to December, even semester January to June.
+function currentSemester(year: number) {
+  const odd = new Date().getMonth() >= 6;
+  return Math.min(8, Math.max(1, year * 2 - (odd ? 1 : 0)));
+}
+
+function branchToCourse(branch: string) {
+  const b = branch.toLowerCase();
+  if (b.includes("computer")) return "B.Tech CSE";
+  if (b.includes("information")) return "B.Tech IT";
+  if (b.includes("electronic")) return "B.Tech ECE";
+  if (b.includes("mechanical")) return "B.Tech ME";
+  if (b.includes("civil")) return "B.Tech CE";
+  return null;
+}
+
+function dayDiff(iso: string) {
+  const d = new Date(iso);
+  const now = new Date();
+  const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const b = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return Math.round((a - b) / 86_400_000);
+}
+
+function countdown(iso: string): { text: string; tone: "hot" | "late" | "calm" } {
+  const n = dayDiff(iso);
+  if (n < 0) return { text: `Overdue ${-n}d`, tone: "late" };
+  if (n === 0) return { text: "Due today", tone: "hot" };
+  if (n === 1) return { text: "Due tomorrow", tone: "hot" };
+  return { text: `Due in ${n} days`, tone: n <= 3 ? "hot" : "calm" };
+}
+
+const short = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+function readDeadlines(): Deadline[] {
+  try {
+    return JSON.parse(localStorage.getItem(DEADLINES_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+/** A piece of text that is written onto the board by chalk. `d` is the delay in seconds. */
+function Chalk({
+  as: Tag = "span", d = 0, className = "", children,
+}: { as?: React.ElementType; d?: number; className?: string; children: React.ReactNode }) {
+  return (
+    <Tag className={`cw ${className}`} style={{ ["--d" as string]: `${d}s` }}>
+      {children}
+    </Tag>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
 
 export default function DashboardPage() {
   const { playSuccess, playPop } = useSound();
-  const user = DEMO_USERS[0].profile; // Aarav Sharma (CSE, 3rd year)
+  const { hackathons, isLoading: hackLoading } = useHackathons();
+  const { regs } = useRegistrations();
 
-  const [deadlines, setDeadlines] = useState(INITIAL_DEADLINES);
-  const [greeting, setGreeting] = useState("Welcome back");
+  const [profile, setProfile] = useState<Profile>(null);
+  const [greeting, setGreeting] = useState("Hello");
+  const [today, setToday] = useState("");
+  const [deadlines, setDeadlines] = useState<Deadline[]>([]);
+  const [justDone, setJustDone] = useState<Set<string>>(new Set());
+  const [questions, setQuestions] = useState<Question[] | null>(null);
+  const [joined, setJoined] = useState<string[]>([]);
 
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) setGreeting("Good morning");
-    else if (hour < 17) setGreeting("Good afternoon");
-    else setGreeting("Good evening");
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [category, setCategory] = useState("Assignment");
+  const [formErr, setFormErr] = useState("");
+
+  const [round, setRound] = useState(0); // changing this re-mounts the board so the chalk writes again
+  const [wiping, setWiping] = useState(false);
+
+  const loadQuestions = useCallback(async () => {
+    try {
+      const { data, error } = await browserClient()
+        .from("helpdesk_questions_public")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      setQuestions((data ?? []) as Question[]);
+    } catch {
+      setQuestions([]);
+    }
   }, []);
 
-  const handleToggleDeadline = (id: string) => {
-    setDeadlines((prev) =>
-      prev.map((d) => {
-        if (d.id === id) {
-          const next = !d.is_completed;
-          if (next) playSuccess();
-          else playPop();
-          return { ...d, is_completed: next };
-        }
-        return d;
-      })
-    );
+  const refresh = useCallback(() => {
+    loadProfile().then(setProfile);
+    setDeadlines(readDeadlines());
+    loadQuestions();
+    try {
+      setJoined(JSON.parse(localStorage.getItem(JOINED_KEY) || "[]"));
+    } catch {
+      setJoined([]);
+    }
+  }, [loadQuestions]);
+
+  useEffect(() => {
+    const h = new Date().getHours();
+    setGreeting(h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
+    setToday(new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+    refresh();
+  }, [refresh]);
+
+  /* ---- Duster: wipe the board, refresh data, write everything again ---- */
+  const wipe = () => {
+    if (wiping) return;
+    playPop();
+    refresh();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setRound((r) => r + 1);
+    setWiping(true);
+    setTimeout(() => {
+      setRound((r) => r + 1);
+      setWiping(false);
+    }, 1900);
   };
 
-  const pendingDeadlines = deadlines.filter((d) => !d.is_completed).slice(0, 3);
-  const branchResources = INITIAL_RESOURCES.filter(
-    (r) => r.branch === "Computer Science & Engineering"
-  ).slice(0, 3);
-  const trendingQuestions = INITIAL_QUESTIONS.slice(0, 2);
-  const upcomingHackathons = INITIAL_HACKATHONS.slice(0, 2);
+  /* ---- Deadlines ---- */
+  const saveDeadlines = (next: Deadline[]) => {
+    setDeadlines(next);
+    localStorage.setItem(DEADLINES_KEY, JSON.stringify(next));
+  };
+
+  const toggleDone = (id: string) => {
+    const target = deadlines.find((d) => d.id === id);
+    if (!target) return;
+    const done = !target.is_completed;
+    saveDeadlines(deadlines.map((d) => (d.id === id ? { ...d, is_completed: done } : d)));
+    if (done) {
+      playSuccess();
+      setJustDone((s) => new Set(s).add(id));
+      setTimeout(() => setJustDone((s) => { const n = new Set(s); n.delete(id); return n; }), 1400);
+    } else playPop();
+  };
+
+  const addTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (title.trim().length < 3 || !date) return setFormErr("Write a short title and pick a date.");
+    const entry = {
+      id: `dead-${Date.now()}`,
+      user_id: profile?.id ?? "local",
+      title: title.trim(),
+      due_date: new Date(`${date}T23:59:00`).toISOString(),
+      priority: "Medium",
+      category,
+      is_completed: false,
+      created_at: new Date().toISOString(),
+    } as unknown as Deadline;
+    saveDeadlines([entry, ...readDeadlines()]);
+    playSuccess();
+    setTitle(""); setDate(""); setFormErr(""); setAdding(false);
+  };
+
+  const upcoming = useMemo(
+    () =>
+      deadlines
+        .filter((d) => !d.is_completed || justDone.has(d.id))
+        .sort((a, b) => +new Date(a.due_date) - +new Date(b.due_date))
+        .slice(0, 5),
+    [deadlines, justDone]
+  );
+  const pendingCount = deadlines.filter((d) => !d.is_completed).length;
+
+  /* ---- Hackathons: registered ones first, then the soonest deadlines ---- */
+  const hackList = useMemo(
+    () =>
+      hackathons
+        .filter((h) => new Date(h.deadline).getTime() >= Date.now())
+        .sort((a, b) => Number(!!regs[b.id]) - Number(!!regs[a.id]) || +new Date(a.deadline) - +new Date(b.deadline))
+        .slice(0, 3),
+    [hackathons, regs]
+  );
+  const registeredCount = Object.values(regs).filter((r) => r.status === "registered").length;
+
+  /* ---- Study material for the student's course and current semester ---- */
+  const course = profile ? branchToCourse(profile.branch) : null;
+  const sem = profile?.year ? currentSemester(profile.year) : null;
+  const { resources, resHeading } = useMemo(() => {
+    const mine = course ? MATERIALS.filter((m) => m.course === course) : MATERIALS;
+    const exact = sem ? mine.filter((m) => m.semester === sem) : [];
+    const pool = exact.length ? exact : mine.length ? mine : MATERIALS;
+    return {
+      resources: [...pool].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 4),
+      resHeading: exact.length ? `Semester ${sem} material` : course ? `Latest for ${course}` : "Latest study material",
+    };
+  }, [course, sem]);
+  const newNotes = MATERIALS.filter((m) => Date.now() - new Date(m.added).getTime() < 14 * 86_400_000).length;
+
+  /* ---- Doubts: unanswered ones first so they get help ---- */
+  const doubts = useMemo(() => {
+    if (!questions) return [];
+    const open = questions.filter((q) => q.answer_count === 0);
+    const solved = questions.filter((q) => q.answer_count > 0);
+    return [...open.slice(0, 2), ...solved.slice(0, 3 - Math.min(2, open.length))].slice(0, 3);
+  }, [questions]);
+
+  /* ---- Circles: joined first ---- */
+  const circles = useMemo(
+    () => [...INITIAL_COMMUNITIES].sort((a, b) => Number(joined.includes(b.id)) - Number(joined.includes(a.id))).slice(0, 4),
+    [joined]
+  );
+
+  /* Chalk writing delays: each new line starts a little after the previous one */
+  let t = 0.2;
+  const next = (s = 0.22) => (t += s);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
-      {/* 1. Welcome Greeting Banner */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-surface-border shadow-card relative overflow-hidden">
-        {/* Decorative aurora glow */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="bb-wrap">
+      <div className="bb-frame">
+        <section className="bb" aria-label="Your NESTORA dashboard">
+          <span aria-hidden className="bb-doodle" style={{ right: "3%", top: 10, fontSize: "2.6rem", transform: "rotate(5deg)" }}>E = mc²</span>
+          <span aria-hidden className="bb-doodle" style={{ left: "46%", top: "34%", fontSize: "2rem", transform: "rotate(-4deg)" }}>F = ma</span>
+          <span aria-hidden className="bb-doodle" style={{ right: "6%", bottom: 80, fontSize: "1.8rem", transform: "rotate(-3deg)" }}>a² + b² = c²</span>
+          <div className="bb-haze" data-wiping={wiping} />
 
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold verified-gold-badge">
-              <Sparkles className="w-3.5 h-3.5 text-gold-champagne" />
-              <span>Institutional Domain Verified • BBDITM</span>
-            </div>
-            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl text-foreground">
-              {greeting}, {user.full_name}! 👋
-            </h1>
-            <p className="text-xs sm:text-sm text-foreground-secondary">
-              {user.branch} • Year {user.year_of_study} • Your campus ecosystem is live today.
-            </p>
-          </div>
-
-          {/* Quick Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/resources"
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-primary-hover shadow-sm flex items-center gap-1.5 transition-all"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Browse Notes</span>
-            </Link>
-
-            <Link
-              href="/helpdesk"
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-subtle text-foreground border border-surface-border flex items-center gap-1.5 transition-all"
-            >
-              <HelpCircle className="w-3.5 h-3.5 text-violet-accent" />
-              <span>Ask HelpDesk</span>
-            </Link>
-
-            <Link
-              href="/deadlines"
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-subtle text-foreground border border-surface-border flex items-center gap-1.5 transition-all"
-            >
-              <CalendarCheck className="w-3.5 h-3.5 text-red-500" />
-              <span>Add Deadline</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Urgent Deadlines + Upcoming Hackathons Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Deadlines Widget (7 cols) */}
-        <div className="lg:col-span-7 glass-panel rounded-3xl p-6 border border-surface-border shadow-sm flex flex-col justify-between space-y-4">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-red-500/10 text-red-500">
-                  <Clock className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="font-heading font-bold text-base text-foreground">
-                    Upcoming Personal Deadlines
-                  </h2>
-                  <p className="text-[11px] text-foreground-secondary">
-                    {pendingDeadlines.length} tasks needing your attention
-                  </p>
-                </div>
-              </div>
-
-              <Link
-                href="/deadlines"
-                className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
-              >
-                <span>View All</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <div className="space-y-2.5 pt-3">
-              {pendingDeadlines.map((d) => (
-                <div
-                  key={d.id}
-                  className="p-3.5 rounded-2xl bg-surface border border-surface-border flex items-center justify-between gap-3 hover:border-primary/30 transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <input
-                      type="checkbox"
-                      checked={d.is_completed}
-                      onChange={() => handleToggleDeadline(d.id)}
-                      className="rounded text-primary focus:ring-primary h-4 w-4 cursor-pointer shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <p className="font-semibold text-xs sm:text-sm text-foreground truncate">
-                        {d.title}
-                      </p>
-                      <span className="text-[10px] text-foreground-secondary">
-                        {d.category} • Due: {formatDate(d.due_date)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
-                      d.priority === "Urgent"
-                        ? "bg-red-500/15 text-red-600 dark:text-red-400"
-                        : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                    }`}
-                  >
-                    {d.priority}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-2">
-            <Link
-              href="/deadlines"
-              className="w-full py-2 rounded-xl border border-dashed border-surface-border hover:border-primary/50 text-xs font-semibold text-foreground-secondary hover:text-primary flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Another Sessional / Lab Task</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Featured Hackathons Widget (5 cols) */}
-        <div className="lg:col-span-5 glass-panel rounded-3xl p-6 border border-surface-border shadow-sm flex flex-col justify-between space-y-4">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
-                  <Trophy className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="font-heading font-bold text-base text-foreground">
-                    Featured Hackathons
-                  </h2>
-                  <p className="text-[11px] text-foreground-secondary">
-                    Registrations closing soon
-                  </p>
-                </div>
-              </div>
-
-              <Link
-                href="/hackathons"
-                className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
-              >
-                <span>Explore</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <div className="space-y-3 pt-3">
-              {upcomingHackathons.map((h) => (
-                <Link
-                  key={h.id}
-                  href={`/hackathons/${h.id}`}
-                  className="block p-3.5 rounded-2xl bg-surface border border-surface-border hover:border-primary/40 transition-all group"
-                >
-                  <div className="flex items-center justify-between mb-1 text-[11px]">
-                    <span className="font-bold text-amber-500">{h.prize_pool}</span>
-                    <span className="text-[10px] text-foreground-secondary">{h.mode}</span>
-                  </div>
-                  <h3 className="font-heading font-bold text-xs sm:text-sm text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                    {h.title}
-                  </h3>
-                  <div className="flex items-center justify-between pt-2 mt-2 border-t border-surface-border text-[10px] text-foreground-secondary">
-                    <span>Deadline: {formatDate(h.deadline)}</span>
-                    <span className="text-primary font-semibold">Find Teammates &rarr;</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <Link
-            href="/hackathons"
-            className="w-full py-2 rounded-xl bg-surface-subtle text-xs font-semibold text-primary hover:bg-primary/10 text-center transition-colors block"
-          >
-            Browse All {INITIAL_HACKATHONS.length} Campus Competitions
-          </Link>
-        </div>
-      </div>
-
-      {/* 3. Latest Branch Resources + HelpDesk Questions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Branch Study Resources (7 cols) */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading font-bold text-lg text-foreground flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-primary" />
-              <span>Recommended for Your Branch (CSE)</span>
-            </h2>
-            <Link
-              href="/resources"
-              className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
-            >
-              <span>Library</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {branchResources.map((res) => (
-              <div
-                key={res.id}
-                className="glass-panel p-4 rounded-3xl border border-surface-border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      {res.type.replace("_", " ")}
-                    </span>
-                    <span className="text-xs font-bold text-foreground truncate">
-                      {res.subject} (Sem {res.semester})
-                    </span>
-                  </div>
-                  <h3 className="text-xs sm:text-sm font-semibold text-foreground line-clamp-1">
-                    {res.title}
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                  <span className="flex items-center gap-1 text-xs text-primary font-semibold">
-                    <ThumbsUp className="w-3.5 h-3.5" />
-                    {res.upvotes_count}
-                  </span>
-                  <Link
-                    href="/resources"
-                    className="px-3 py-1.5 rounded-xl bg-surface border border-surface-border text-foreground hover:bg-primary hover:text-white text-xs font-semibold flex items-center gap-1 transition-colors"
-                  >
-                    <span>View</span>
-                    <Download className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Trending HelpDesk Questions (5 cols) */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading font-bold text-lg text-foreground flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-violet-accent" />
-              <span>Trending Campus Q&A</span>
-            </h2>
-            <Link
-              href="/helpdesk"
-              className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
-            >
-              <span>All Questions</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {trendingQuestions.map((q) => (
-              <Link
-                key={q.id}
-                href={`/helpdesk/${q.id}`}
-                className="block glass-panel p-4 rounded-3xl border border-surface-border shadow-sm hover:border-primary/40 transition-all group"
-              >
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-accent/15 text-violet-accent">
-                    {q.category}
-                  </span>
-                  <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> Solved
-                  </span>
-                </div>
-                <h3 className="font-heading font-bold text-xs sm:text-sm text-foreground group-hover:text-primary transition-colors line-clamp-2">
-                  {q.title}
-                </h3>
-                <div className="flex items-center justify-between pt-2 mt-2 border-t border-surface-border text-[10px] text-foreground-secondary">
-                  <span>{q.answers_count} Answers</span>
-                  <span className="text-primary font-semibold">Read Discussion &rarr;</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 4. My Communities Strip */}
-      <div className="glass-panel rounded-3xl p-6 border border-surface-border shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-heading font-bold text-base text-foreground flex items-center gap-2">
-            <Users className="w-5 h-5 text-primary" />
-            <span>Your Campus Discussion Circles</span>
-          </h2>
-          <Link
-            href="/communities"
-            className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
-          >
-            <span>Explore All Guilds</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {INITIAL_COMMUNITIES.slice(0, 4).map((comm) => (
-            <Link
-              key={comm.id}
-              href={`/communities/${comm.slug}`}
-              className="p-3.5 rounded-2xl bg-surface border border-surface-border hover:border-primary/40 transition-all flex flex-col justify-between group"
-            >
+          <div key={round} className="bb-content" data-wiping={wiping}>
+            {/* Header */}
+            <header className="bb-head">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                  {comm.type === "interest" ? "Tech Guild" : "Official Circle"}
-                </span>
-                <h3 className="font-heading font-bold text-xs sm:text-sm text-foreground group-hover:text-primary transition-colors mt-0.5">
-                  {comm.name}
-                </h3>
+                <Chalk as="h1" className="bb-h1" d={next(0)}>
+                  {greeting}, <span className="bb-wavy">{profile?.name ?? "friend"}</span>
+                </Chalk>
+                <div>
+                  <Chalk className="bb-sub" d={next(0.5)}>
+                    {profile
+                      ? [profile.branch, profile.year ? `Year ${profile.year}` : "", sem ? `Semester ${sem}` : "", profile.domain ? `Verified: ${profile.domain}` : ""]
+                        .filter(Boolean).join(" · ")
+                      : "Sign in with your college email to see your own board."}
+                  </Chalk>
+                </div>
               </div>
-              <div className="pt-2 mt-2 border-t border-surface-border flex items-center justify-between text-[10px] text-foreground-secondary">
-                <span>{comm.members_count} Students</span>
-                <span className="text-primary font-semibold">Join &rarr;</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+              <Chalk className="bb-date" d={next(0.2)}>{today}</Chalk>
+            </header>
+            <Chalk className="bb-hint" d={next(0.3)}>Tip: tap the duster at the bottom to wipe the board and rewrite it fresh.</Chalk>
+
+            {/* Tally */}
+            <div className="bb-stats">
+              <Chalk className="bb-stat" d={next(0.3)}><b style={{ color: "var(--yellow)" }}>{pendingCount}</b>tasks pending</Chalk>
+              <Chalk className="bb-stat" d={next(0.2)}><b style={{ color: "var(--green)" }}>{registeredCount}</b>hackathons registered</Chalk>
+              <Chalk className="bb-stat" d={next(0.2)}><b style={{ color: "var(--blue)" }}>{newNotes}</b>new notes this fortnight</Chalk>
+            </div>
+
+            <div className="bb-grid">
+              {/* ---------------- Homework: deadlines ---------------- */}
+              <section className="bb-sec bb-7" aria-label="Upcoming deadlines">
+                <Chalk as="h2" className="bb-h2" d={next(0.4)}><span style={{ color: "var(--yellow)" }}>Homework &amp; deadlines</span></Chalk>
+                <ul className="bb-list">
+                  {upcoming.length === 0 && (
+                    <li><Chalk className="bb-small" d={next()}>Nothing pending. Add a task or register for a hackathon.</Chalk></li>
+                  )}
+                  {upcoming.map((d) => {
+                    const c = countdown(d.due_date);
+                    return (
+                      <li key={d.id} className="bb-row cw cw-block" style={{ ["--d" as string]: `${next()}s` }}>
+                        <button type="button" role="checkbox" aria-checked={!!d.is_completed} aria-label={`Mark "${d.title}" as done`}
+                          className="bb-check" onClick={() => toggleDone(d.id)}>
+                          {d.is_completed ? "✓" : ""}
+                        </button>
+                        <div className="bb-main">
+                          <span className={`bb-trunc ${d.is_completed ? "bb-done" : ""}`} title={d.title}>{d.title}</span>
+                          <span className="bb-small">{d.category} · {short(d.due_date)}</span>
+                        </div>
+                        <span className={`bb-pill ${d.is_completed ? "done" : c.tone}`}>{d.is_completed ? "Done" : c.text}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {adding ? (
+                  <form onSubmit={addTask} className="bb-form">
+                    <input className="bb-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80}
+                      placeholder="e.g. DBMS lab file" aria-label="Task title" style={{ flex: "1 1 160px" }} />
+                    <input className="bb-input" type="date" value={date} onChange={(e) => setDate(e.target.value)}
+                      min={new Date().toISOString().slice(0, 10)} aria-label="Due date" />
+                    <select className="bb-input" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
+                      <option>Assignment</option><option>Exam</option><option>Lab</option><option>Other</option>
+                    </select>
+                    <button type="submit" className="bb-btn">Write it up</button>
+                    <button type="button" className="bb-btn soft" onClick={() => { setAdding(false); setFormErr(""); }}>Cancel</button>
+                    {formErr && <p role="alert" className="bb-err" style={{ flexBasis: "100%" }}>{formErr}</p>}
+                  </form>
+                ) : (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" className="bb-btn soft" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Add a sessional or lab task</button>
+                    <Link href="/deadlines" className="bb-btn soft">See all deadlines</Link>
+                  </div>
+                )}
+              </section>
+
+              {/* ---------------- Hackathons ---------------- */}
+              <section className="bb-sec bb-5" aria-label="Hackathons">
+                <Chalk as="h2" className="bb-h2" d={next(0.3)}><span style={{ color: "var(--pink)" }}>Hackathons closing soon</span></Chalk>
+                <ul className="bb-list">
+                  {hackLoading && <li><Chalk className="bb-small" d={next()}>Checking the notice board...</Chalk></li>}
+                  {!hackLoading && hackList.length === 0 && <li><Chalk className="bb-small" d={next()}>No open hackathons right now.</Chalk></li>}
+                  {hackList.map((h) => {
+                    const r = regs[h.id];
+                    const left = dayDiff(h.deadline);
+                    return (
+                      <li key={h.id} className="bb-row cw cw-block" style={{ ["--d" as string]: `${next()}s` }}>
+                        <div className="bb-main">
+                          <Link href={`/hackathons/${h.id}`} className="bb-trunc" title={h.title}>{h.title}</Link>
+                          <span className="bb-small">{h.prize_pool} · closes {short(h.deadline)} ({left <= 0 ? "today" : `${left}d`})</span>
+                        </div>
+                        {r?.status === "registered" ? <span className="bb-pill done">✓ Registered</span>
+                          : r ? <Link href="/hackathons" className="bb-pill hot">In progress</Link>
+                            : <Link href="/hackathons" className="bb-btn">Register</Link>}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-3"><Link href="/hackathons" className="bb-btn soft">Open the hackathon board</Link></div>
+              </section>
+
+              {/* ---------------- Study material ---------------- */}
+              <section className="bb-sec bb-7" aria-label="Study material">
+                <Chalk as="h2" className="bb-h2" d={next(0.3)}><span style={{ color: "var(--blue)" }}>{resHeading}</span></Chalk>
+                <ul className="bb-list">
+                  {resources.map((m) => {
+                    const l = driveLinks(m.drive);
+                    const badge = m.type === "pyq" ? "PYQ" : l?.isFolder ? "Folder" : "Drive";
+                    return (
+                      <li key={m.id} className="bb-row cw cw-block" style={{ ["--d" as string]: `${next()}s` }}>
+                        <div className="bb-main">
+                          <span className="bb-trunc" title={m.title}>
+                            <span className="bb-pill calm" style={{ marginRight: 8, fontSize: "0.72rem" }}>{badge}</span>{m.title}
+                          </span>
+                          <span className="bb-small">{m.subject} · Sem {m.semester}{m.year ? ` · ${m.year}` : ""}</span>
+                        </div>
+                        {l ? (
+                          <div className="bb-actions">
+                            <a href={l.view} target="_blank" rel="noopener noreferrer" className="bb-btn">
+                              {l.isFolder ? <FolderOpen className="h-4 w-4" /> : <Eye className="h-4 w-4" />}{l.isFolder ? "Open" : "View"}
+                            </a>
+                            {l.download && (
+                              <a href={l.download} target="_blank" rel="noopener noreferrer" className="bb-btn" aria-label={`Download ${m.title}`}>
+                                <Download className="h-4 w-4" />
+                              </a>
+                            )}
+                          </div>
+                        ) : <span className="bb-small">Link soon</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-3"><Link href="/resources" className="bb-btn soft">Open the full library</Link></div>
+              </section>
+
+              {/* ---------------- Doubts ---------------- */}
+              <section className="bb-sec bb-5" aria-label="Doubt wall">
+                <Chalk as="h2" className="bb-h2" d={next(0.3)}><span style={{ color: "var(--green)" }}>Doubts on the wall</span></Chalk>
+                <ul className="bb-list">
+                  {questions === null && <li><Chalk className="bb-small" d={next()}>Reading the wall...</Chalk></li>}
+                  {questions !== null && doubts.length === 0 && (
+                    <li><Chalk className="bb-small" d={next()}>No doubts to show. Sign in, or be the first to pin one.</Chalk></li>
+                  )}
+                  {doubts.map((q) => (
+                    <li key={q.id} className="bb-row cw cw-block" style={{ ["--d" as string]: `${next()}s` }}>
+                      <div className="bb-main">
+                        <span className={`bb-small t-${q.category}`}>{categoryOf(q.category).label}</span>
+                        <Link href={`/helpdesk/${q.id}`} className="bb-clamp" title={q.title}>{q.title}</Link>
+                      </div>
+                      {q.answer_count === 0 ? <span className="bb-pill late">Needs answer</span>
+                        : q.accepted_answer_id ? <span className="bb-pill done">Solved</span>
+                          : <span className="bb-pill calm">{q.answer_count} answers</span>}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3"><Link href="/helpdesk" className="bb-btn soft">Go to the Doubt Wall</Link></div>
+              </section>
+
+              {/* ---------------- Circles ---------------- */}
+              <section className="bb-sec" aria-label="Discussion circles">
+                <Chalk as="h2" className="bb-h2" d={next(0.3)}><span style={{ color: "var(--yellow)" }}>Your discussion circles</span></Chalk>
+                <ul className="bb-list" style={{ display: "grid", gap: "4px 28px", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))" }}>
+                  {circles.map((c) => {
+                    const isIn = joined.includes(c.id);
+                    return (
+                      <li key={c.id} className="bb-row cw cw-block" style={{ ["--d" as string]: `${next(0.15)}s` }}>
+                        <div className="bb-main">
+                          <span className="bb-trunc" title={c.name}>{c.name}</span>
+                          <span className="bb-small">{c.members_count} students</span>
+                        </div>
+                        <Link href={`/communities/${c.slug}`} className={`bb-btn ${isIn ? "" : "soft"}`}>{isIn ? "Open circle" : "Join"}</Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            </div>
+          </div>
+        </section>
       </div>
+
+      {/* Chalk tray with chalk pieces and the duster */}
+      <div className="bb-ledge" />
+      <div className="bb-chalks" aria-hidden>
+        <i style={{ background: "#f4f1e6" }} /><i style={{ background: "#ffe27a" }} /><i style={{ background: "#ffb3c7" }} />
+      </div>
+      <button type="button" className="bb-duster" data-wiping={wiping} onClick={wipe}
+        aria-label="Wipe the board and rewrite it with fresh data" title="Wipe and rewrite">
+        <svg viewBox="0 0 112 46" aria-hidden>
+          <rect x="4" y="26" width="104" height="17" rx="4" fill="#b27a3e" />
+          <rect x="2" y="4" width="108" height="26" rx="5" fill="#3a3f4a" />
+          <path d="M10 12h92M10 18h92M10 24h92" stroke="#555b68" strokeWidth="1.6" />
+          <ellipse cx="40" cy="14" rx="26" ry="5" fill="#fff" opacity=".28" />
+          <ellipse cx="82" cy="20" rx="16" ry="4" fill="#fff" opacity=".18" />
+        </svg>
+      </button>
     </div>
   );
 }
