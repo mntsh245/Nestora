@@ -1,0 +1,287 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Kalam:wght@400;700&display=swap");
+
+/* Ruled notebook page: cream paper, blue lines, red margin. Fixed light on purpose. */
+.rs {
+    --ink: #14183a;
+    --soft: rgba(20, 24, 58, 0.68);
+    --indigo: #3b2fe0;
+    --hi: #ffe14d;
+    --pink: #ffc2d4;
+    --mint: #bff0cf;
+    position: relative;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    background-color: #fffdf6;
+    background-image:
+        linear-gradient(90deg, transparent 54px, rgba(217, 45, 58, 0.5) 54px, rgba(217, 45, 58, 0.5) 56px, transparent 56px),
+        repeating-linear-gradient(transparent 0 31px, #cddcf4 31px 32px);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: clamp(18px, 3vw, 34px) clamp(16px, 3vw, 34px) 120px clamp(70px, 8vw, 88px);
+    min-height: 80vh;
+}
+
+@media (max-width: 640px) {
+    .rs {
+        background-image:
+            linear-gradient(90deg, transparent 22px, rgba(217, 45, 58, 0.5) 22px, rgba(217, 45, 58, 0.5) 24px, transparent 24px),
+            repeating-linear-gradient(transparent 0 31px, #cddcf4 31px 32px);
+        padding-left: 38px;
+    }
+}
+
+.rs>*:not(.rs-decor) {
+    position: relative;
+    z-index: 1;
+}
+
+.rs h1,
+.rs h2 {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+}
+
+.rs-hand {
+    font-family: "Kalam", "Segoe Print", cursive;
+}
+
+.rs-soft {
+    color: var(--soft);
+    font-size: 0.86rem;
+}
+
+/* Highlighter strokes */
+.rs-hl {
+    background: linear-gradient(transparent 52%, var(--hi) 52%);
+    padding: 0 0.15em;
+}
+
+.rs-hl-pink {
+    background: linear-gradient(transparent 52%, var(--pink) 52%);
+    padding: 0 0.15em;
+}
+
+.rs-hl-mint {
+    background: linear-gradient(transparent 52%, var(--mint) 52%);
+    padding: 0 0.15em;
+}
+
+/* Decor layer */
+.rs-decor {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+}
+
+.rs-formula {
+    position: absolute;
+    font-family: "Kalam", cursive;
+    color: rgba(59, 47, 224, 0.2);
+    white-space: nowrap;
+}
+
+.rs-einstein {
+    position: absolute;
+    right: 4%;
+    top: 4%;
+    width: min(34%, 380px);
+    aspect-ratio: 3 / 4;
+    background: url("/einstein.png") center / cover no-repeat;
+    filter: grayscale(1) contrast(1.1);
+    mix-blend-mode: multiply;
+    opacity: 0.1;
+}
+
+.rs-fall {
+    animation: rs-fall 6s ease-in infinite;
+    transform-box: fill-box;
+}
+
+@keyframes rs-fall {
+
+    0%,
+    18% {
+        transform: translateY(0) rotate(0);
+        opacity: 1;
+    }
+
+    58% {
+        transform: translateY(112px) rotate(35deg);
+        opacity: 1;
+    }
+
+    72% {
+        transform: translateY(112px) rotate(35deg);
+        opacity: 1;
+    }
+
+    90%,
+    100% {
+        transform: translateY(112px) rotate(35deg);
+        opacity: 0;
+    }
+}
+
+/* Controls */
+.rs-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 40px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.92rem;
+    color: var(--ink);
+}
+
+.rs-chip {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 99px;
+    background: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--ink);
+}
+
+.rs-chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: #fff;
+}
+
+.rs-tab {
+    padding: 10px 18px;
+    border: 2px solid var(--ink);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    background: #fff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--ink);
+}
+
+.rs-tab[aria-selected="true"] {
+    background: var(--hi);
+}
+
+.rs-label {
+    font-family: "Kalam", cursive;
+    font-size: 1.05rem;
+    margin-right: 6px;
+}
+
+.rs-input:focus-visible,
+.rs-chip:focus-visible,
+.rs-tab:focus-visible,
+.rs-btn:focus-visible {
+    outline: 3px solid var(--indigo);
+    outline-offset: 2px;
+}
+
+/* Subject groups and file rows */
+.rs-group {
+    margin-top: 26px;
+}
+
+.rs-group h2 {
+    font-size: 1.4rem;
+}
+
+.rs-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+    display: grid;
+    gap: 10px;
+}
+
+.rs-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.rs-row:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--indigo);
+}
+
+.rs-title {
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.rs-new {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--hi);
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.rs-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.rs-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: #fff;
+    color: var(--ink);
+}
+
+.rs-btn:hover {
+    background: #eef1fa;
+}
+
+.rs-btn-primary {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 3px 3px 0 var(--indigo);
+}
+
+.rs-btn-primary:hover {
+    background: var(--ink);
+    box-shadow: 5px 5px 0 var(--indigo);
+}
+
+.rs-soon {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rs-fall {
+        animation: none;
+    }
+
+    .rs-row,
+    .rs-row:hover {
+        transition: none;
+        transform: none;
+    }
+}

@@ -1,0 +1,373 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Kalam:wght@400;700&display=swap");
+
+/* Doubt Wall: a cork board with sticky notes. Fixed colors on purpose so it looks the same in any theme. */
+.dw {
+    --ink: #14183a;
+    --soft: rgba(20, 24, 58, 0.7);
+    --indigo: #3b2fe0;
+    --wood: #8a5a2b;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: #c99f69;
+    background-image:
+        radial-gradient(rgba(70, 40, 10, 0.2) 1px, transparent 1.6px),
+        radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.6px);
+    background-size: 9px 9px, 13px 13px;
+    background-position: 0 0, 5px 5px;
+    border: 12px solid var(--wood);
+    border-radius: 12px;
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.3);
+    padding: clamp(14px, 2.6vw, 30px);
+    min-height: 80vh;
+}
+
+.dw h1,
+.dw h2 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+}
+
+.dw-hand {
+    font-family: "Kalam", "Segoe Print", cursive;
+}
+
+.dw-soft {
+    color: var(--soft);
+    font-size: 0.85rem;
+}
+
+/* White label plate that holds the heading, so text never sits on the cork */
+.dw-plate {
+    background: #fffdf6;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 16px 20px;
+    box-shadow: 4px 4px 0 rgba(20, 24, 58, 0.35);
+}
+
+.dw-panel {
+    background: #fffdf6;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.dw-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 40px;
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    font-size: 0.92rem;
+}
+
+.dw-chip {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 99px;
+    background: #fffdf6;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--ink);
+}
+
+.dw-chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: #fff;
+}
+
+.dw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.dw-btn:hover {
+    background: #eef1fa;
+}
+
+.dw-btn-primary {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 3px 3px 0 var(--indigo);
+}
+
+.dw-btn-primary:hover {
+    background: var(--ink);
+    box-shadow: 5px 5px 0 var(--indigo);
+}
+
+.dw-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dw-input:focus-visible,
+.dw-chip:focus-visible,
+.dw-btn:focus-visible,
+.dw-note a:focus-visible,
+.dw-dialog input:focus-visible,
+.dw-dialog textarea:focus-visible,
+.dw-dialog select:focus-visible,
+.dw-field:focus-visible {
+    outline: 3px solid var(--indigo);
+    outline-offset: 2px;
+}
+
+/* Sticky notes */
+.dw-grid {
+    display: grid;
+    gap: 26px 22px;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    margin-top: 22px;
+}
+
+.dw-note {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 26px 16px 14px;
+    background: var(--c);
+    color: var(--ink);
+    box-shadow: 2px 7px 12px rgba(0, 0, 0, 0.28);
+    transform: rotate(var(--r, 0deg));
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.dw-note:nth-child(3n + 1) {
+    --r: -1.2deg;
+}
+
+.dw-note:nth-child(3n + 2) {
+    --r: 0.9deg;
+}
+
+.dw-note:nth-child(3n) {
+    --r: -0.4deg;
+}
+
+.dw-note:hover {
+    transform: rotate(0) translateY(-3px);
+    box-shadow: 4px 12px 16px rgba(0, 0, 0, 0.32);
+}
+
+.dw-note::before {
+    /* pin */
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff8a8f, #d92d3a 60%);
+    box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.4);
+}
+
+.dw-note::after {
+    /* curled corner */
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.13) 50%);
+}
+
+.dw-cat {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+.dw-title {
+    font-weight: 800;
+    font-size: 1.1rem;
+    line-height: 1.2;
+}
+
+.dw-title a:hover {
+    text-decoration: underline;
+}
+
+.dw-body {
+    font-size: 0.88rem;
+    line-height: 1.4;
+    color: rgba(20, 24, 58, 0.85);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.dw-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 0.78rem;
+}
+
+.dw-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+}
+
+.dw-solved {
+    background: #16a34a;
+    color: #fff;
+    border-color: #16a34a;
+}
+
+/* Thread page */
+.dw-paper {
+    background: #fffdf6;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 22px;
+    box-shadow: 5px 5px 0 rgba(20, 24, 58, 0.35);
+}
+
+.dw-reply {
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 14px;
+}
+
+.dw-reply[data-accepted="true"] {
+    background: #e6f9ed;
+    border-color: #16a34a;
+    box-shadow: 4px 4px 0 #16a34a;
+}
+
+.dw-link {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: underline;
+    color: var(--ink);
+    background: none;
+}
+
+.dw-link:hover {
+    color: var(--indigo);
+}
+
+/* Dialogs */
+.dw-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(20, 24, 58, 0.62);
+}
+
+.dw-dialog {
+    width: 100%;
+    max-width: 580px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #fffdf6;
+    color: #14183a;
+    border: 2px solid #14183a;
+    border-radius: 10px;
+    box-shadow: 8px 8px 0 #3b2fe0;
+    padding: 22px;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+}
+
+.dw-dialog h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.dw-field {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 6px;
+    background: #fff;
+    color: #14183a;
+    border: 2px solid #14183a;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.dw-label {
+    display: block;
+    margin-top: 14px;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.dw-check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+
+.dw-check input {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.dw-error {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 2px solid #d92d3a;
+    border-radius: 8px;
+    background: #fff0f1;
+    color: #8f1420;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.dw-similar {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 2px dashed #14183a;
+    border-radius: 8px;
+    font-size: 0.84rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dw-note,
+    .dw-note:hover {
+        transition: none;
+        transform: none;
+    }
+}
