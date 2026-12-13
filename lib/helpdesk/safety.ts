@@ -38,7 +38,7 @@ function normalize(text: string) {
 const CONTACT_PATTERNS: RegExp[] = [
     /[\w.+-]+@[\w-]+\.[\w.]+/i, // email
     /(?:^|\s)@[a-z0-9_.]{3,}/i, // @handle
-    /\b(?:wa\.me|t\.me|discord\.gg|instagram\.com|snapchat\.com|facebook\.com)\b/i,
+    /\b(?:wa\.me|whatsapp\.com|t\.me|telegram\.(?:me|org)|discord\.gg|discord\.com|instagram\.com|snapchat\.com|facebook\.com)\b/i,
     /\b(whats?\s?app|watsapp|telegram|insta(?:gram)?|snap(?:chat)?)\b/i,
     /\b(dm|inbox|pm|ping|text|call)\s+(me|karo|kar)\b/i,
     /\bmy\s+(number|no|id|insta)\b/i,
@@ -67,7 +67,7 @@ const HARASSMENT_PATTERNS: RegExp[] = [
     /\b(girls?|ladki|ladkiyon)\s*(ka|ki|ke)?\s*(number|insta|id)\b/,
 ];
 
-export function checkContent(text: string): SafetyResult {
+export function checkContent(text: string, opts: { allowPlatformNames?: boolean } = {}): SafetyResult {
     const norm = normalize(text);
     const compact = norm.replace(/[^a-z]/g, "");
 
@@ -77,7 +77,9 @@ export function checkContent(text: string): SafetyResult {
     if (HARASSMENT_PATTERNS.some((p) => p.test(norm))) {
         return { ok: false, code: "harassment", strike: true, message: MESSAGES.harassment };
     }
-    if (hasPhoneNumber(text) || CONTACT_PATTERNS.some((p) => p.test(text))) {
+    // Index 3 is the pattern for platform names such as "whatsapp". Group listings may mention them.
+    const contactPatterns = opts.allowPlatformNames ? CONTACT_PATTERNS.filter((_, i) => i !== 3) : CONTACT_PATTERNS;
+    if (hasPhoneNumber(text) || contactPatterns.some((p) => p.test(text))) {
         return { ok: false, code: "contact", strike: false, message: MESSAGES.contact };
     }
     return { ok: true };
